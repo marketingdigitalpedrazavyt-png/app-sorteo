@@ -1,6 +1,9 @@
 'use strict';
 const $ = id => document.getElementById(id);
-const DEMO = new URLSearchParams(location.search).has('demo');
+const QS = new URLSearchParams(location.search);
+const DEMO = QS.has('demo');
+// Modo grabación: lo usa el panel para generar el video. La cuenta regresiva dura ?t= segundos y el ganador es el real del sorteo.
+const REC = QS.has('grabar');
 const UNLOCK = Date.parse('2026-12-24T10:00:00-03:00'); // 24/12 10:00 hs Argentina
 const API = '/.netlify/functions/ganador';
 const API_PART = '/.netlify/functions/participantes';
@@ -40,7 +43,7 @@ let unlockAt = UNLOCK;
 const nowS = () => Date.now() + offset;
 
 async function sync() {
-  if (DEMO) { unlockAt = Date.now() + 8000; return; }
+  if (DEMO || REC) { unlockAt = Date.now() + (REC ? (+QS.get('t') || 8) : 8) * 1000; return; }
   try {
     const r = await fetch(API, { cache: 'no-store' });
     const j = await r.json();

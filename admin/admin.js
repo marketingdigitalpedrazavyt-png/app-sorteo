@@ -76,6 +76,7 @@ function renderSorteo(abierto) {
       el('h3', { text: '@' + g.usuario }),
       el('blockquote', { text: g.texto, style: 'font-style:italic' }),
       fotoBlock(g),
+      videoBlock(s),
       el('div', { class: 'row', style: 'justify-content:center' },
         el('button', { class: 'btn green big', id: 'btnPub', text: S.publicado ? '↻ Volver a publicar' : '🚀 Publicar en el servidor', disabled: s.prueba, onclick: publicar }),
         el('a', { class: 'btn ghost', href: g.perfil, target: '_blank', rel: 'noopener', text: 'Abrir perfil' }),
@@ -112,6 +113,25 @@ function renderSorteo(abierto) {
   }
   b.append(el('p', { class: 'foot' }, `Semilla pública: ${s.semilla} · Sorteo hecho el ${fmt(s.fecha)} entre ${s.total} participantes · `,
     el('button', { class: 'btn link', text: 'Reiniciar sorteo', onclick: reiniciar })));
+}
+
+function videoBlock(s) {
+  const ocupado = S.grabando;
+  return el('div', { class: 'fotoblk' },
+    el('div', { class: 'foto ph', text: '🎬' }),
+    el('div', { class: 'fotoinfo' },
+      el('div', { class: 'q', text: 'Video para Instagram' }),
+      el('small', { text: ocupado ? 'Grabando… tarda cerca de 1 minuto. No cierres el panel.' : 'Graba la cuenta regresiva, la animación y el ganador, en vertical 1080×1920 (Reels e historias). Sin audio: sumale música desde Instagram.' }),
+      el('div', { class: 'row' },
+        el('button', { class: 'btn gold', id: 'btnRec', text: ocupado ? '⏳ Grabando…' : (s.video ? '🔁 Volver a grabar' : '🎬 Generar video'), disabled: ocupado, onclick: grabar }),
+        s.video ? el('a', { class: 'btn ghost', href: s.video, target: '_blank', rel: 'noopener', text: '▶ Ver video' }) : null,
+        s.video ? el('a', { class: 'btn ghost', href: s.video, download: '', text: '⬇ Descargar' }) : null)));
+}
+async function grabar() {
+  const b = $('btnRec'); b.disabled = true; b.textContent = '⏳ Grabando… (≈1 min)';
+  S.grabando = true;
+  try { await llamar('grabar'); aviso('Video listo ✔'); } catch { }
+  S.grabando = false; render();
 }
 
 function pregunta(key, q, sub) {

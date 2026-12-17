@@ -26,6 +26,12 @@ const log = (accion, detalle = '') => { estado.log.push({ t: new Date().toISOStr
 const cierre = () => core.parseHasta(cfg.hasta);
 const err = (msg, code = 400) => Object.assign(new Error(msg), { code });
 
+function datosGanador() {
+  const s = estado.sorteo; const g = s.lista[s.ganador];
+  return { usuario: g.usuario, foto: (s.fotos || {})[s.ganador] || '', comentario: g.texto, premio: cfg.premio, semilla: s.semilla, fechaSorteo: s.fecha, total: s.orden.length, participantes: Object.values(s.lista).map(x => x.usuario) };
+}
+let grabando = false;
+
 /* Carga o quita al ganador en el servidor (Netlify), donde lo lee la página pública */
 async function servidor(body) {
   const site = (process.env.SITE_URL || '').replace(/\/$/, ''), key = process.env.ADMIN_KEY;
@@ -48,13 +54,13 @@ function vista() {
     const ganador = s.ganador ? persona(s.ganador) : null;
     const candidato = !s.ganador && s.pos < s.orden.length ? { ...persona(s.orden[s.pos]), numero: s.rondas.length + 1 } : null;
     sorteo = {
-      semilla: s.semilla, fecha: s.fecha, prueba: s.prueba, total: s.orden.length, rondas: s.rondas.map(r => ({ ...r, usuario: s.lista[r.usuario].usuario })),
+      semilla: s.semilla, fecha: s.fecha, prueba: s.prueba, video: s.video ? '/videos/' + s.video : null, total: s.orden.length, rondas: s.rondas.map(r => ({ ...r, usuario: s.lista[r.usuario].usuario })),
       ganador, candidato, agotado: !s.ganador && s.pos >= s.orden.length
     };
   }
   return {
     config: { postUrl: cfg.postUrl, perfilUrl: cfg.perfilUrl, premio: cfg.premio, cierre: cierre().toISOString(), cierreTxt: cfg.hasta, tope: cfg.tope, minMenciones: cfg.minMenciones },
-    ahora: Date.now(), actualizado: estado.actualizado, publicado: estado.publicado,
+    ahora: Date.now(), grabando, actualizado: estado.actualizado, publicado: estado.publicado,
     stats: { comentarios: rows.length, validos: c.comentariosValidos, participantes: c.entries.length, descartados: c.descartados },
     participantes: c.entries.map(e => ({ usuario: e.usuario, comentarios: e.validos, texto: e.comentarios[0].texto, fecha: e.comentarios[0].fecha })),
     sorteo
@@ -118,12 +124,21 @@ const acciones = {
     const s = estado.sorteo;
     if (!s || !s.ganador) throw err('Primero confirmá a un ganador.', 409);
     if (s.prueba) throw err('Este sorteo se hizo ANTES del cierre de participación, así que fue de prueba y no se puede publicar. Reiniciá y sorteá después del cierre.', 409);
-    const g = s.lista[s.ganador]; const foto = (s.fotos || {})[s.ganador] || '';
-    await servidor({
-      accion: 'publicar',
-      ganador: { usuario: g.usuario, foto, comentario: g.texto, premio: cfg.premio, semilla: s.semilla, fechaSorteo: s.fecha, total: s.orden.length, participantes: Object.values(s.lista).map(x => x.usuario) }
-    });
-    estado.publicado = true; log('publicado en el servidor', '@' + g.usuario + (foto ? ' con foto' : ' sin foto'));
+    const d = datosGanador();
+    await servidor({ accion: 'publicar', ganador: d });
+    estado.publicado = true; log('publicado en el servidor', '@' + d.usuario + (d.foto ? ' con foto' : ' sin foto'));
+  },
+  async grabar() {
+    const s = estado.sorteo;
+    if (!s || !s.ganador) throw err('Primero confirmá a un ganador.', 409);
+    if (grabando) throw err('Ya se está grabando un video. Esperá a que termine.', 409);
+    grabando = true;
+    try {
+      const archivo = `sorteo-${s.lista[s.ganador].usuario.replace(/[^\w.-]/g, '')}-${Date.now()}.mp4`;
+      await require('./lib/grabar').grabarVideo(datosGanador(), { segundos: 8, salida: path.join(DATA, 'videos', archivo) });
+      s.video = archivo; log('video generado', archivo);
+    } catch (e) { throw err('No se pudo grabar el video: ' + e.message, 500); }
+    finally { grabando = false; }
   },
   reiniciar({ confirmar }) {
     if (confirmar !== true) throw err('Falta confirmar.');
@@ -137,7 +152,7 @@ const acciones = {
 };
 
 /* ---------- HTTP ---------- */
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.svg': 'image/svg+xml', '.mp4': 'video/mp4' };
 const send = (res, code, body, type = 'application/json; charset=utf-8') => { res.writeHead(code, { 'Content-Type': type, 'Cache-Control': 'no-store' }); res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body)); };
 
 http.createServer(async (req, res) => {
@@ -158,6 +173,12 @@ http.createServer(async (req, res) => {
       let raw = ''; for await (const ch of req) { raw += ch; if (raw.length > 8e6) throw err('Archivo demasiado grande', 413); }
       await accion(raw ? JSON.parse(raw) : {});
       return send(res, 200, vista());
+    }
+    if (url.pathname.startsWith('/videos/')) {
+      const f = path.join(DATA, 'videos', path.basename(url.pathname));
+      if (!fs.existsSync(f)) return send(res, 404, 'No encontrado', 'text/plain');
+      res.writeHead(200, { 'Content-Type': 'video/mp4', 'Content-Length': fs.statSync(f).size, 'Content-Disposition': 'inline; filename="' + path.basename(f) + '"' });
+      return fs.createReadStream(f).pipe(res);
     }
     // estáticos
     let p = url.pathname === '/' ? '/index.html' : url.pathname;
