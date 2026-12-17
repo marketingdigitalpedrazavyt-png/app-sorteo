@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{--red:#b3121b;--red-d:#7d0d14;--red-dd:#4d070c;--gold:#f2c14e;--gold-l:#ffe08a;--cream:#fff8ec}
+*{box-sizing:border-box;margin:0}
+html,body{width:540px;height:960px;overflow:hidden}
+body{
+  font-family:'Nunito',sans-serif;color:var(--cream);text-align:center;position:relative;
+  background:radial-gradient(900px 620px at 50% 0%,#e0343b 0%,var(--red) 42%,var(--red-dd) 100%);
+}
+#snow{position:absolute;inset:0;width:540px;height:960px}
+.lights{position:absolute;top:0;left:0;right:0;height:22px;
+  background:
+    radial-gradient(circle at 10px 14px,var(--gold) 6px,transparent 7px) 0 0/60px 22px,
+    radial-gradient(circle at 30px 14px,#fff3cf 6px,transparent 7px) 0 0/60px 22px,
+    radial-gradient(circle at 50px 14px,#c9962b 6px,transparent 7px) 0 0/60px 22px}
+/* zonas que Instagram tapa: ~125px arriba y abajo (en este tamaño). El contenido importante queda en el medio. */
+.wrap{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:132px 34px 0}
+.logo{width:230px;filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
+.pre{margin-top:26px;font-weight:900;letter-spacing:.32em;text-transform:uppercase;font-size:14px;color:var(--gold-l)}
+h1{font-family:'Mountains of Christmas',cursive;font-size:88px;line-height:.95;margin-top:8px;color:var(--gold);
+  text-shadow:0 3px 0 var(--red-dd),0 0 26px rgba(255,214,94,.45),0 12px 28px rgba(0,0,0,.4)}
+.premio{margin-top:22px;font-size:23px;font-weight:600;line-height:1.3}
+.premio b{display:block;font-size:31px;font-weight:900;color:var(--gold-l);margin:2px 0}
+.fecha{margin-top:22px;display:inline-flex;align-items:center;gap:12px;padding:12px 24px;border-radius:999px;
+  background:rgba(77,7,12,.6);border:2.5px solid var(--gold);font-weight:900;font-size:21px;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+.fecha em{font-style:normal;color:var(--gold)}
+.cta{margin-top:30px;font-size:21px;font-weight:600;line-height:1.3;max-width:400px}
+.cta b{color:var(--gold-l)}
+.arrow{margin-top:14px;width:54px;height:54px}
+.slot{height:118px}              /* espacio libre para el sticker de link */
+.tree{position:absolute;bottom:-96px;left:50%;transform:translateX(-50%);width:310px;color:var(--gold);opacity:.2}
+</style>
+</head>
+<body>
+<canvas id="snow" width="540" height="960"></canvas>
+<div class="lights"></div>
+<div class="wrap">
+  <img class="logo" src="../../public/img/logo.png" alt="Pedraza">
+  <div class="pre">Gran sorteo de</div>
+  <h1>Navidad</h1>
+  <p class="premio">Ganá un paquete a<b>Capilla del Monte</b>para 2 personas · Salida 26/12</p>
+  <div class="fecha"><span>El ganador se conoce el</span><em>24/12 · 10:00 hs</em></div>
+  <p class="cta">Entrá a la página, mirá la <b>cuenta regresiva</b> y enterate en vivo si ganaste</p>
+  <svg class="arrow" viewBox="0 0 48 48" fill="none" stroke="#f2c14e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6v32M10 26l14 14 14-14"/></svg>
+  <div class="slot"></div>
+</div>
+
+<svg class="tree" viewBox="0 0 200 256" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+  <path d="M100 40 L72 96 L86 96 L54 156 L70 156 L34 218 L96 218 L96 244 L104 244 L104 218 L166 218 L130 156 L146 156 L114 96 L128 96 Z"/>
+  <path stroke-width="1.6" d="M80 112 Q100 124 120 112"/><path stroke-width="1.6" d="M66 170 Q100 188 134 170"/><path stroke-width="1.6" d="M52 206 Q100 226 148 206"/>
+  <path fill="currentColor" stroke="none" d="M100 12 L103.5 24.5 L116 28 L103.5 31.5 L100 44 L96.5 31.5 L84 28 L96.5 24.5 Z"/>
+  <circle cx="93" cy="134" r="3.2"/><circle cx="113" cy="146" r="3.2"/><circle cx="82" cy="190" r="3.2"/><circle cx="118" cy="198" r="3.2"/><circle cx="100" cy="168" r="3.2"/>
+</svg>
+
+<script>
+// Nieve fija (con semilla, para que siempre salga igual)
+let a = 12345; const rnd = () => (a = (a * 1664525 + 1013904223) % 4294967296) / 4294967296;
+const x = document.getElementById('snow').getContext('2d');
+for (let i = 0; i < 90; i++) {
+  x.fillStyle = `rgba(255,255,255,${.35 + rnd() * .55})`;
+  x.beginPath(); x.arc(rnd() * 540, rnd() * 960, .8 + rnd() * 2.8, 0, 7); x.fill();
+}
+</script>
+</body>
+</html>
