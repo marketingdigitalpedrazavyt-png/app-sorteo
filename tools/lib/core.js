@@ -79,4 +79,25 @@ async function fetchComments(mediaId = cfg.postId) {
   return rows;
 }
 
-module.exports = { loadEnv, makeRng, pick, parseHasta, computeEntries, fetchComments, cfg };
+/* Solo comentarios nuevos: corta apenas encuentra uno ya conocido (Instagram los devuelve del más nuevo al más viejo) */
+async function fetchNewComments(known = new Set(), mediaId = cfg.postId) {
+  const token = process.env.META_TOKEN;
+  if (!token) throw new Error('Falta META_TOKEN');
+  const V = process.env.GRAPH_VERSION || 'v27.0';
+  const BASE = (process.env.META_API || 'instagram').toLowerCase() === 'facebook' ? 'https://graph.facebook.com' : 'https://graph.instagram.com';
+  const call = async url => { const j = await (await fetch(url)).json(); if (j.error) throw new Error('Meta: ' + j.error.message); return j; };
+  let j = await call(`${BASE}/${V}/${mediaId}/comments?fields=${encodeURIComponent('id,text,username,timestamp,replies{id,text,username,timestamp}')}&limit=100&access_token=${token}`);
+  const fresh = [];
+  outer: while (true) {
+    for (const c of j.data || []) {
+      if (known.has(c.id)) break outer;
+      fresh.push({ id: c.id, usuario: c.username, texto: (c.text || '').slice(0, 400), fecha: c.timestamp });
+      for (const r of (c.replies && c.replies.data) || []) fresh.push({ id: r.id, usuario: r.username, texto: (r.text || '').slice(0, 400), fecha: r.timestamp });
+    }
+    if (!j.paging || !j.paging.next) break;
+    j = await call(j.paging.next);
+  }
+  return fresh;
+}
+
+module.exports = { loadEnv, makeRng, pick, parseHasta, computeEntries, fetchComments, fetchNewComments, cfg };
