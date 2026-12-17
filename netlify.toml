@@ -1,0 +1,5 @@
+[build]
+  publish = "public"          # SOLO esta carpeta se publica (nunca .env, data/ ni tools/)
+
+[functions]
+  directory = "netlify/functions"

@@ -1,0 +1,10 @@
+{
+  "name": "app-sorteo",
+  "private": true,
+  "scripts": {
+    "admin": "node tools/admin-server.js"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}

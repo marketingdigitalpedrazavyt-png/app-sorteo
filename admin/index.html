@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel del sorteo · Pedraza</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header>
+  <img src="/img/logo.png" alt="Pedraza" class="logo">
+  <div class="ttl"><h1>Panel del sorteo</h1><p id="premio"></p></div>
+  <div class="hdr-right">
+    <span id="cierre" class="pill"></span>
+    <button class="btn" id="btnAct">↻ Actualizar comentarios</button>
+  </div>
+</header>
+
+<div id="msg" class="msg" hidden></div>
+
+<main>
+  <section class="stats" id="stats"></section>
+
+  <section class="card" id="sorteo">
+    <h2>🎅 Sorteo</h2>
+    <div id="sorteoBody"></div>
+  </section>
+
+  <section class="card">
+    <h2>✅ Participantes validados <span id="cantPart" class="count"></span></h2>
+    <p class="hint">Etiquetaron al menos <b id="minM"></b> personas distintas en un comentario, antes del cierre. Cuentan <b id="topeTxt"></b>.</p>
+    <input id="buscar" type="search" placeholder="Buscar usuario…">
+    <div class="tablewrap"><table id="tbl"><thead><tr><th>Usuario</th><th>Comentarios</th><th>Primer comentario válido</th><th>Fecha</th></tr></thead><tbody></tbody></table></div>
+  </section>
+</main>
+<script src="admin.js"></script>
+</body>
+</html>

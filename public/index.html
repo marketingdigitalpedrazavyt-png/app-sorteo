@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sorteo Navideño · Pedraza Viajes y Turismo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<canvas id="snow" aria-hidden="true"></canvas>
+<div class="lights" aria-hidden="true"></div>
+
+<main>
+  <img class="logo" src="img/logo.png" alt="Pedraza Viajes y Turismo">
+  <h1 class="title" aria-label="Sorteo Navideño">
+    <span class="word" aria-hidden="true"><i style="--i:0">S</i><i style="--i:1">o</i><i style="--i:2">r</i><i style="--i:3">t</i><i style="--i:4">e</i><i style="--i:5">o</i></span>
+    <span class="word" aria-hidden="true"><i style="--i:7">N</i><i style="--i:8">a</i><i style="--i:9">v</i><i style="--i:10">i</i><i style="--i:11">d</i><i style="--i:12">e</i><i style="--i:13">ñ</i><i style="--i:14">o</i></span>
+  </h1>
+
+  <!-- CUENTA REGRESIVA -->
+  <section id="countdown">
+    <p class="lead">El ganador se conocerá el <strong>24 de diciembre a las 10:00 hs</strong></p>
+    <div class="clock">
+      <div class="unit"><b id="d">--</b><span>días</span></div>
+      <div class="unit"><b id="h">--</b><span>horas</span></div>
+      <div class="unit"><b id="m">--</b><span>min</span></div>
+      <div class="unit"><b id="s">--</b><span>seg</span></div>
+    </div>
+    <p class="live" id="live" hidden><span class="dot" aria-hidden="true"></span><span><b id="liveN">0</b> <span id="liveTxt">personas ya están participando</span></span></p>
+    <p class="small">¡Volvé a esta página cuando termine la cuenta regresiva! 🎁</p>
+  </section>
+
+  <!-- ANIMACIÓN -->
+  <section id="loader" hidden>
+    <div class="globe"><div class="ornament"></div></div>
+    <p class="lead" id="loaderText">Revelando al ganador…</p>
+    <div class="wheel" id="wheel">…</div>
+  </section>
+
+  <!-- GANADOR -->
+  <section id="winner" hidden>
+    <p class="lead">🎉 ¡Tenemos ganador/a! 🎉</p>
+    <article class="card">
+      <img id="wPhoto" alt="Foto de perfil del ganador" width="160" height="160">
+      <h2 id="wUser">@usuario</h2>
+      <blockquote id="wComment"></blockquote>
+      <p class="small" id="wPrize"></p>
+    </article>
+    <p class="proof" id="proof"></p>
+  </section>
+
+  <section id="pending" hidden>
+    <p class="lead">Estamos terminando de verificar el resultado.<br>Volvé en unos minutos 🎅</p>
+  </section>
+</main>
+
+<svg class="tree" viewBox="0 0 200 256" role="img" aria-label="Árbol de Navidad" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+  <!-- silueta -->
+  <path class="draw" pathLength="1" d="M100 40 L72 96 L86 96 L54 156 L70 156 L34 218 L96 218 L96 244 L104 244 L104 218 L166 218 L130 156 L146 156 L114 96 L128 96 Z"/>
+  <!-- guirnaldas -->
+  <path class="draw d2" pathLength="1" stroke-width="1.4" d="M80 112 Q100 124 120 112"/>
+  <path class="draw d2" pathLength="1" stroke-width="1.4" d="M66 170 Q100 188 134 170"/>
+  <path class="draw d3" pathLength="1" stroke-width="1.4" d="M52 206 Q100 226 148 206"/>
+  <!-- estrella -->
+  <path class="star" d="M100 12 L103.5 24.5 L116 28 L103.5 31.5 L100 44 L96.5 31.5 L84 28 L96.5 24.5 Z"/>
+  <!-- adornos -->
+  <circle class="orb o1" cx="93" cy="134" r="3.2"/>
+  <circle class="orb o2" cx="113" cy="146" r="3.2"/>
+  <circle class="orb o3" cx="82" cy="190" r="3.2"/>
+  <circle class="orb o4" cx="118" cy="198" r="3.2"/>
+  <circle class="orb o5" cx="100" cy="168" r="3.2"/>
+</svg>
+
+<script src="countdown.js"></script>
+</body>
+</html>
