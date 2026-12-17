@@ -75,13 +75,23 @@ function setCount(n) {
   $('liveTxt').textContent = n === 1 ? 'persona ya está participando' : 'personas ya están participando';
   $('live').hidden = false;
 }
+const DEBUG = new URLSearchParams(location.search).has('debug');
+function dbg(t) {
+  if (!DEBUG) return;
+  let d = document.getElementById('dbg');
+  if (!d) { d = document.createElement('pre'); d.id = 'dbg'; d.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;max-width:94vw;background:#000c;color:#9f9;padding:8px;font:12px monospace;white-space:pre-wrap;margin:0'; document.body.append(d); }
+  d.textContent = t;
+}
 async function pollParticipantes() {
   if (started) return;
   try {
     if (DEMO) { demoN += 1 + Math.floor(Math.random() * 4); setCount(demoN); return; }
-    const j = await (await fetch(API_PART, { cache: 'no-store' })).json();
+    const r = await fetch(API_PART, { cache: 'no-store' });
+    const txt = await r.text();
+    dbg(`participantes → HTTP ${r.status}\n${txt.slice(0, 300)}`);
+    const j = JSON.parse(txt);
     if (j.ok && typeof j.participantes === 'number' && j.participantes !== shown) setCount(j.participantes);
-  } catch { /* si falla, el contador simplemente no se muestra */ }
+  } catch (e) { dbg('participantes → ERROR ' + e.message); /* si falla, el contador simplemente no se muestra */ }
 }
 
 /* ---------- Revelado ---------- */
